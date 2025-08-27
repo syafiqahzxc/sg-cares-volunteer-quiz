@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Match Quiz</title>
+    <style>
+        :root {
+            --primary: #e94057;
+            --primary-hover: #d63447;
+            --text: #2c3e50;
+            --text-light: #6c757d;
+            --border: #e6e7eb;
+            --bg-light: #f8f9fa;
+            --success: #28a745;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .quiz-container {
+            display: flex;
+            min-height: 500px;
+        }
+
+        .left-col {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .right-col {
+            width: 280px;
+            background: linear-gradient(180deg, #fff 0%, #fff7f7 100%);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .header {
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            color: var(--text);
+        }
+
+        .header p {
+            color: var(--text-light);
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .q-card {
+            flex: 1;
+            margin-bottom: 24px;
+        }
+
+        .question {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: var(--text);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 16px;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background: #fff5f5;
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: #fff5f5;
+            color: var(--primary);
+        }
+
+        .scale-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .scale-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .scale-option:hover {
+            background: #fff5f5;
+        }
+
+        .scale-option.selected {
+            background: #fff5f5;
+            color: var(--primary);
+        }
+
+        .scale-circle {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-bottom: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .scale-option.selected .scale-circle {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        .scale-label {
+            font-size: 12px;
+            text-align: center;
+            color: var(--text-light);
+        }
+
+        .scale-endpoints {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--text-light);
+            margin-top: 10px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn.primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn.primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        .btn.secondary {
+            background: var(--bg-light);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .illustration {
+            text-align: center;
+        }
+
+        .illus-label {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-top: 16px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            padding: 40px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .result-card h2 {
+            color: var(--primary);
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .demographic-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .roles-result {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .role-item {
+            background: var(--bg-light);
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .role-item h4 {
+            color: var(--primary);
+            margin: 0 0 8px 0;
+        }
+
+        @media (max-width: 768px) {
+            .quiz-container {
+                flex-direction: column;
+            }
+            
+            .right-col {
+                width: 100%;
+                border-left: none;
+                border-top: 1px solid var(--border);
+            }
+            
+            .left-col {
+                padding: 20px;
+            }
+            
+            .roles-result {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="quiz-container">
+                <div class="left-col">
+                    <div class="header">
+                        <h1>Find your best-fit volunteering path</h1>
+                        <p>Answer a few quick questions (≈3 minutes). We'll match you to a community and suggest roles you'll enjoy.</p>
+                    </div>
+                    
+                    <div class="q-card" id="quizArea"></div>
+                    
+                    <div class="actions">
+                        <button class="btn secondary" id="btnBack" disabled>Back</button>
+                        <button class="btn primary" id="btnNext" disabled>Next</button>
+                    </div>
+                </div>
+                
+                <div class="right-col">
+                    <div class="illustration">
+                        <svg viewBox="0 0 280 200" width="100%" height="160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Volunteer themed graphic">
+                            <defs>
+                                <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#fff" />
+                                    <stop offset="100%" stop-color="#fff7f7" />
+                                </linearGradient>
+                            </defs>
+                            <rect x="0" y="0" width="280" height="200" rx="16" fill="url(#g1)" stroke="#e6e7eb"/>
+                            <!-- People shapes -->
+                            <circle cx="70" cy="90" r="24" fill="#ffd7d7"/>
+                            <rect x="52" y="114" width="36" height="46" rx="8" fill="#fff" stroke="#f0dede"/>
+                            <circle cx="140" cy="80" r="26" fill="#ffb4b4"/>
+                            <rect x="118" y="108" width="44" height="56" rx="10" fill="#fff" stroke="#f0dede"/>
+                            <circle cx="210" cy="96" r="22" fill="#ffc6c6"/>
+                            <rect x="192" y="118" width="36" height="42" rx="8" fill="#fff" stroke="#f0dede"/>
+                            <!-- Heart -->
+                            <path d="M138 30c7-9 22-9 29 1 7 9 3 22-7 29-7 5-16 11-22 16-6-5-15-11-22-16-10-7-14-20-7-29 7-10 22-10 29-1z" fill="var(--primary)" opacity="0.7"/>
+                        </svg>
+                        <div class="illus-label">We'll never store your answers.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="result-card" id="resultCard" style="display:none;">
+            <h2>Your Volunteer Match Results!</h2>
+            <div id="resultContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                question: "You're at a volunteer fair. Which booth catches your eye first?",
+                type: "multiple",
+                options: [
+                    {
+                        text: "A cosy corner where seniors are sharing their life stories.",
+                        scores: {
+                            "Nursing Home Seniors": 2,
+                            "Active Ageing Seniors": 2,
+                            "Befriender": 1
+                        }
+                    },
+                    {
+                        text: "A buzzing space where kids and teens are laughing and playing games.",
+                        scores: {
+                            "Children/Youth": 3,
+                            "Workshop facilitation": 1,
+                            "Event support": 1
+                        }
+                    },
+                    {
+                        text: "A booth where differently abled persons are showcasing their talents.",
+                        scores: {
+                            "Differently Abled": 3,
+                            "Befriender": 1
+                        }
+                    },
+                    {
+                        text: "A creative corner full of cameras, crafts, and social media reels.",
+                        scores: {
+                            "Media": 3
+                        }
+                    }
+                ]
+            },
+            {
+                id: 2,
+                question: "Imagine volunteering is like joining a team. You'd be the…",
+                type: "multiple",
+                options: [
+                    {
+                        text: "The Coach – guiding others to reach their potential.",
+                        scores: {
+                            "Children/Youth": 2,
+                            "Mentor": 2,
+                            "Academic coaching": 2
+                        }
+                    },
+                    {
+                        text: "The Cheerleader – lifting spirits and keeping everyone motivated.",
+                        scores: {
+                            "Children/Youth": 2,
+                            "Active Ageing Seniors": 1,
+                            "Befriender": 2,
+                            "Event support": 1
+                        }
+                    },
+                    {
+                        text: "The Organiser – making sure everything runs smoothly.",
+                        scores: {
+                            "Event support": 2,
+                            "Workshop facilitation": 2
+                        }
+                    },
+                    {
+                        text: "The Creator – capturing moments and telling stories.",
+                        scores: {
+                            "Media": 3
+                        }
+                    }
+                ]
+            },
+            {
+                id: 3,
+                question: "How comfortable are you chatting with seniors and hearing their stories?",
+                type: "scale",
+                options: [
+                    {
+                        value: 1,
+                        label: "Not comfortable",
+                        scores: {
+                            "Children/Youth": 1,
+                            "Differently Abled": 1
+                        }
+                    },
+                    {
+                        value: 2,
+                        label: "Slightly uncomfortable",
+                        scores: {
+                            "Children/Youth": 1,
+                            "Differently Abled": 1
+                        }
+                    },
+                    {
+                        value: 3,
+                        label: "Neutral",
+                        scores: {}
+                    },
+                    {
+                        value: 4,
+                        label: "Comfortable",
+                        scores: {
+                            "Nursing Home Seniors": 2,
+                            "Active Ageing Seniors": 2,
+                            "Befriender": 1
+                        }
+                    },
+                    {
+                        value: 5,
+                        label: "Very comfortable",
+                        scores: {
+                            "Nursing Home Seniors": 3,
+                            "Active Ageing Seniors": 3,
+                            "Befriender": 1
+                        }
+                    }
+                ]
+            },
+            {
+                id: 4,
+                question: "A child runs up to you with a tough homework question. You…",
+                type: "multiple",
+                options: [
+                    {
+                        text: "Love it! I'll break it down and make it fun.",
+                        scores: {
+                            "Children/Youth": 3,
+                            "Academic coaching": 3
+                        }
+                    },
+                    {
+                        text: "Prefer to play a game or chat instead.",
+                        scores: {
+                            "Children/Youth": 2,
+                            "Befriender": 2
+                        }
+                    },
+                    {
+                        text: "Would rather support in a different way.",
+                        scores: {
+                            "Event support": 1
+                        }
+                    }
+                ]
+            },
+            {
+                id: 5,
+                question: "At a community event, you'd be most excited to…",
+                type: "multiple",
+                options: [
+                    {
+                        text: "Meet and befriend new people.",
+                        scores: {
+                            "Nursing Home Seniors": 1,
+                            "Active Ageing Seniors": 1,
+                            "Children/Youth": 1,
+                            "Differently Abled": 1,
+                            "Befriender": 3
+                        }
+                    },
+                    {
+                        text: "Run a fun activity or workshop.",
+                        scores: {
+                            "Children/Youth": 2,
+                            "Active Ageing Seniors": 1,
+                            "Workshop facilitation": 3
+                        }
+                    },
+                    {
+                        text: "Capture photos or videos to share the vibe.",
+                        scores: {
+                            "Media": 3
+                        }
+                    },
+                    {
+                        text: "Help quietly behind the scenes with logistics.",
+                        scores: {
+                            "Event support": 3
+                        }
+                    }
+                ]
+            },
+            {
+                id: 6,
+                question: "When working with differently abled persons, you'd be…",
+                type: "multiple",
+                options: [
+                    {
+                        text: "A patient listener and steady friend.",
+                        scores: {
+                            "Differently Abled": 3,
+                            "Befriender": 2
+                        }
+                    },
+                    {
+                        text: "A cheerleader encouraging independence.",
+                        scores: {
+                            "Differently Abled": 2,
+                            "Active Ageing Seniors": 1,
+                            "Workshop facilitation": 1
+                        }
+                    },
+                    {
+                        text: "Unsure, I'd like to learn more first.",
+                        scores: {}
+                    }
+                ]
+            },
+            {
+                id: 7,
+                question: "What kind of energy do you usually bring?",
+                type: "multiple",
+                options: [
+                    {
+                        text: "High energy – I thrive in active, lively settings.",
+                        scores: {
+                            "Children/Youth": 2,
+                            "Active Ageing Seniors": 1,
+                            "Event support": 1,
+                            "Workshop facilitation": 1
+                        }
+                    },
+                    {
+                        text: "Calm and steady – I enjoy slower one-to-one moments.",
+                        scores: {
+                            "Nursing Home Seniors": 2,
+                            "Differently Abled": 2,
+                            "Befriender": 1
+                        }
+                    },
+                    {
+                        text: "Creative spark – I like making or sharing content.",
+                        scores: {
+                            "Media": 3
+                        }
+                    }
+                ]
+            },
+            {
+                id: 8,
+                question: "If you had 2 hours free on a weekend, you'd rather…",
+                type: "multiple",
+                options: [
+                    {
+                        text: "Host or guide a small group activity.",
+                        scores: {
+                            "Children/Youth": 2,
+                            "Active Ageing Seniors": 1,
+                            "Workshop facilitation": 3
+                        }
+                    },
+                    {
+                        text: "Mentor or coach someone.",
+                        scores: {
+                            "Children/Youth": 2,
+                            "Mentor": 3,
+                            "Academic coaching": 2
+                        }
+                    },
+                    {
+                        text: "Hang out casually with someone who needs company.",
+                        scores: {
+                            "Nursing Home Seniors": 2,
+                            "Active Ageing Seniors": 2,
+                            "Differently Abled": 2,
+                            "Befriender": 3
+                        }
+                    },
+                    {
+                        text: "Snap content for social media or photography.",
+                        scores: {
+                            "Media": 3
+                        }
+                    },
+                    {
+                        text: "Help with event set-up or logistics.",
+                        scores: {
+                            "Event support": 3
+                        }
+                    }
+                ]
+            },
+            {
+                id: 9,
+                question: "What motivates you most about volunteering?",
+                type: "multiple",
+                options: [
+                    {
+                        text: "Building meaningful friendships.",
+                        scores: {
+                            "Nursing Home Seniors": 2,
+                            "Active Ageing Seniors": 2,
+                            "Differently Abled": 2,
+                            "Befriender": 3
+                        }
+                    },
+                    {
+                        text: "Empowering others to learn and grow.",
+                        scores: {
+                            "Children/Youth": 2,
+                            "Mentor": 3,
+                            "Academic coaching": 3
+                        }
+                    },
+                    {
+                        text: "Bringing people together through shared experiences.",
+                        scores: {
+                            "Children/Youth": 2,
+                            "Active Ageing Seniors": 2,
+                            "Workshop facilitation": 2,
+                            "Event support": 2
+                        }
+                    },
+                    {
+                        text: "Amplifying impact by sharing stories.",
+                        scores: {
+                            "Media": 3
+                        }
+                    }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = {};
+        let scores = {};
+
+        function initializeScores() {
+            const demographics = ["Nursing Home Seniors", "Active Ageing Seniors", "Children/Youth", "Differently Abled"];
+            const roles = ["Befriender", "Workshop facilitation", "Event support", "Media", "Mentor", "Academic coaching"];
+            
+            demographics.forEach(demo => scores[demo] = 0);
+            roles.forEach(role => scores[role] = 0);
+        }
+
+        function renderQuestion() {
+            const question = questions[currentQuestion];
+            const quizArea = document.getElementById('quizArea');
+            
+            let html = `<div class="question">${currentQuestion + 1}. ${question.question}</div>`;
+            
+            if (question.type === 'multiple') {
+                html += '<div class="options">';
+                question.options.forEach((option, index) => {
+                    const isSelected = answers[question.id] === index;
+                    html += `<div class="option ${isSelected ? 'selected' : ''}" data-value="${index}">${option.text}</div>`;
+                });
+                html += '</div>';
+            } else if (question.type === 'scale') {
+                html += '<div class="scale-options">';
+                question.options.forEach((option, index) => {
+                    const isSelected = answers[question.id] === index;
+                    html += `
+                        <div class="scale-option ${isSelected ? 'selected' : ''}" data-value="${index}">
+                            <div class="scale-circle">${option.value}</div>
+                            <div class="scale-label">${option.label}</div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                html += '<div class="scale-endpoints"><span>Strongly Disagree</span><span>Strongly Agree</span></div>';
+            }
+            
+            quizArea.innerHTML = html;
+            
+            // Add event listeners
+            const options = quizArea.querySelectorAll('.option, .scale-option');
+            options.forEach(option => {
+                option.addEventListener('click', () => {
+                    // Remove previous selections
+                    options.forEach(opt => opt.classList.remove('selected'));
+                    // Add selection to clicked option
+                    option.classList.add('selected');
+                    // Store answer
+                    answers[question.id] = parseInt(option.dataset.value);
+                    // Enable next button
+                    document.getElementById('btnNext').disabled = false;
+                });
+            });
+            
+            // Update buttons
+            document.getElementById('btnBack').disabled = currentQuestion === 0;
+            document.getElementById('btnNext').disabled = answers[question.id] === undefined;
+            document.getElementById('btnNext').textContent = currentQuestion === questions.length - 1 ? 'Get Results' : 'Next';
+        }
+
+        function calculateScores() {
+            initializeScores();
+            
+            questions.forEach(question => {
+                const answerIndex = answers[question.id];
+                if (answerIndex !== undefined) {
+                    const selectedOption = question.options[answerIndex];
+                    if (selectedOption && selectedOption.scores) {
+                        Object.entries(selectedOption.scores).forEach(([key, value]) => {
+                            scores[key] += value;
+                        });
+                    }
+                }
+            });
+        }
+
+        function showResults() {
+            calculateScores();
+            
+            // Get top demographic
+            const demographics = ["Nursing Home Seniors", "Active Ageing Seniors", "Children/Youth", "Differently Abled"];
+            const topDemographic = demographics.reduce((a, b) => scores[a] > scores[b] ? a : b);
+            
+            // Get top 2 roles
+            const roles = ["Befriender", "Workshop facilitation", "Event support", "Media", "Mentor", "Academic coaching"];
+            const sortedRoles = roles.sort((a, b) => scores[b] - scores[a]).slice(0, 2);
+            
+            const resultContent = document.getElementById('resultContent');
+            resultContent.innerHTML = `
+                <div class="demographic-result">
+                    <h3>Your Best Match Community</h3>
+                    <h4>${topDemographic}</h4>
+                    <p>Based on your responses, you'd be a great fit for volunteering with this community!</p>
+                </div>
+                
+                <h3>Recommended Volunteer Roles</h3>
+                <div class="roles-result">
+                    <div class="role-item">
+                        <h4>Primary Role</h4>
+                        <p>${sortedRoles[0]}</p>
+                    </div>
+                    <div class="role-item">
+                        <h4>Secondary Role</h4>
+                        <p>${sortedRoles[1]}</p>
+                    </div>
+                </div>
+                
+                <p style="margin-top: 30px; color: var(--text-light);">
+                    Ready to start your volunteering journey? Contact your local volunteer organizations to explore these opportunities!
+                </p>
+            `;
+            
+            document.querySelector('.quiz-container').style.display = 'none';
+            document.getElementById('resultCard').style.display = 'block';
+        }
+
+        // Event listeners
+        document.getElementById('btnNext').addEventListener('click', () => {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        document.getElementById('btnBack').addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        });
+
+        // Initialize
+        initializeScores();
+        renderQuestion();
+    </script>
+</body>
+</html>
